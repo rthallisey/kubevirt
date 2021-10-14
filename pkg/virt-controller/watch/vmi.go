@@ -36,6 +36,7 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/client-go/tools/record"
 	"k8s.io/client-go/util/workqueue"
+	"k8s.io/utils/trace"
 
 	"kubevirt.io/kubevirt/pkg/virt-controller/watch/topology"
 
@@ -226,26 +227,66 @@ func (c *VMIController) runWorker() {
 	}
 }
 
+type trac struct {
+	t     *trace.Trace
+	count int
+}
+
+var tracer = make(map[string]*trac)
+
+func startTrace(key string) {
+	_, ok := tracer[key]
+	if !ok {
+		tracer[key] = &trac{
+			t:     trace.New("queue", trace.Field{Key: "key", Value: key}),
+			count: 0,
+		}
+
+	} else {
+		tracer[key].count += 1
+		tracer[key].t.Step(fmt.Sprintf("queue-%v", tracer[key].count), trace.Field{Key: "key", Value: key})
+	}
+}
+
+// Don't increase count since that's only to measure the number
+// of times the key has been on the queue
+func stepTrace(key string, stepName string, field trace.Field) {
+	_, ok := tracer[key]
+	if !ok {
+		startTrace(key)
+	} else {
+		tracer[key].t.Step(stepName, field)
+	}
+}
+
+func stopTrace(key string) {
+	tracer[key].t.LogIfLong(1 * time.Nanosecond)
+}
+
 func (c *VMIController) Execute() bool {
 	key, quit := c.Queue.Get()
 	if quit {
 		return false
 	}
 	defer c.Queue.Done(key)
+	startTrace(key.(string))
 	err := c.execute(key.(string))
 
 	if err != nil {
 		log.Log.Reason(err).Infof("reenqueuing VirtualMachineInstance %v", key)
 		c.Queue.AddRateLimited(key)
+		stepTrace(key.(string), "reenqueue", trace.Field{Key: "reenqueue reason", Value: err})
 	} else {
 		log.Log.V(4).Infof("processed VirtualMachineInstance %v", key)
 		c.Queue.Forget(key)
+		stopTrace(key.(string))
 	}
 	return true
 }
 
 func (c *VMIController) execute(key string) error {
 
+	stepTrace(key, "execute", trace.Field{Key: "key", Value: key})
 	// Fetch the latest Vm state from cache
 	obj, exists, err := c.vmiInformer.GetStore().GetByKey(key)
 
@@ -280,7 +321,6 @@ func (c *VMIController) execute(key string) error {
 
 	// If needsSync is true (expectations fulfilled) we can make save assumptions if virt-handler or virt-controller owns the pod
 	needsSync := c.podExpectations.SatisfiedExpectations(key) && c.vmiExpectations.SatisfiedExpectations(key)
-
 	if !needsSync {
 		return nil
 	}
@@ -301,8 +341,10 @@ func (c *VMIController) execute(key string) error {
 	}
 
 	syncErr := c.sync(vmi, pod, dataVolumes)
+	stepTrace(key, "sync", trace.Field{Key: "key", Value: key})
 
 	err = c.updateStatus(vmi, pod, dataVolumes, syncErr)
+	stepTrace(key, "updateStatus", trace.Field{Key: "key", Value: key})
 	if err != nil {
 		return err
 	}
@@ -378,6 +420,7 @@ func (c *VMIController) hasOwnerVM(vmi *virtv1.VirtualMachineInstance) bool {
 }
 
 func (c *VMIController) updateStatus(vmi *virtv1.VirtualMachineInstance, pod *k8sv1.Pod, dataVolumes []*cdiv1.DataVolume, syncErr syncError) error {
+	key := fmt.Sprintf("%s/%s", vmi.Namespace, vmi.Name)
 
 	hasFailedDataVolume := false
 	for _, dataVolume := range dataVolumes {
@@ -412,6 +455,7 @@ func (c *VMIController) updateStatus(vmi *virtv1.VirtualMachineInstance, pod *k8
 	case vmi.IsUnprocessed():
 		if vmiPodExists {
 			vmiCopy.Status.Phase = virtv1.Scheduling
+			stepTrace(key, "Scheduling", trace.Field{Key: "key", Value: key})
 		} else if vmi.DeletionTimestamp != nil || hasFailedDataVolume {
 			vmiCopy.Status.Phase = virtv1.Failed
 		} else {
@@ -459,6 +503,7 @@ func (c *VMIController) updateStatus(vmi *virtv1.VirtualMachineInstance, pod *k8
 				}
 				vmiCopy.Status.Conditions = append(vmiCopy.Status.Conditions, condition)
 			}
+			stepTrace(key, "Pending", trace.Field{Key: "key", Value: key})
 		}
 	case vmi.IsScheduling():
 		// Remove InstanceProvisioning condition from the VM
@@ -527,6 +572,7 @@ func (c *VMIController) updateStatus(vmi *virtv1.VirtualMachineInstance, pod *k8
 				if shouldSetMigrationTransport(pod) {
 					vmiCopy.Status.MigrationTransport = virtv1.MigrationTransportUnix
 				}
+				stepTrace(key, "Scheduled", trace.Field{Key: "key", Value: key})
 			} else if isPodDownOrGoingDown(pod) {
 				vmiCopy.Status.Phase = virtv1.Failed
 			}
@@ -569,6 +615,7 @@ func (c *VMIController) updateStatus(vmi *virtv1.VirtualMachineInstance, pod *k8
 			}
 		}
 		vmiCopy = c.setLauncherContainerInfo(vmiCopy, foundImage)
+		stepTrace(key, "Running", trace.Field{Key: "key", Value: key})
 
 	case vmi.IsScheduled():
 		// Nothing here
