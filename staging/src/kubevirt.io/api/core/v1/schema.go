@@ -1390,7 +1390,13 @@ type Network struct {
 type NetworkSource struct {
 	Pod    *PodNetwork    `json:"pod,omitempty"`
 	Multus *MultusNetwork `json:"multus,omitempty"`
+
+	// Use an empty network to pass through a network device without an assigned net
+	Empty *EmptyNetwork `json:"empty,omitempty"`
 }
+
+// Represents an empty network.
+type EmptyNetwork struct{}
 
 // Represents the stock pod network interface.
 type PodNetwork struct {

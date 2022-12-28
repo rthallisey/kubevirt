@@ -74,7 +74,7 @@ func (p *PCIAddressPool) loadResourcesAddresses() {
 func (p *PCIAddressPool) Pop(networkName string) (string, error) {
 	resource, exists := p.networkToResource[networkName]
 	if !exists {
-		return "", fmt.Errorf("resource for SR-IOV network %s does not exist", networkName)
+		log.Log.Warningf("resource for SR-IOV network %s does not exist.  Ignore if passing through the network device without a network", networkName)
 	}
 
 	pciAddress, err := p.pool.Pop(resource)

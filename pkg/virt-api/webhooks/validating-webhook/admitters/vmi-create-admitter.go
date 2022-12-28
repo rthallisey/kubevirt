@@ -250,8 +250,12 @@ func validateNetworksMatchInterfaces(field *k8sfield.Path, spec *v1.VirtualMachi
 
 	done = false
 
-	// Make sure interfaces and networks are 1to1 related
+	// Make sure interfaces and networks are 1to1 related, however not
+	// all interfaces must have a network
 	networkInterfaceMap = make(map[string]struct{})
+
+	// At least one of the interfaces must have a network
+	var networkAssigned bool
 
 	// Make sure the port name is unique across all the interfaces
 	portForwardMap := make(map[string]struct{})
@@ -261,8 +265,19 @@ func validateNetworksMatchInterfaces(field *k8sfield.Path, spec *v1.VirtualMachi
 	for idx, iface := range spec.Domain.Devices.Interfaces {
 
 		networkData, networkExists := networkNameMap[iface.Name]
+		if !networkAssigned && networkExists {
+			networkAssigned = true
+		}
+		if networkData == nil {
+			networkData = &v1.Network{
+				Name: "empty",
+				NetworkSource: v1.NetworkSource{
+					Empty: &v1.EmptyNetwork{},
+				},
+			}
+		}
 
-		causes = append(causes, validateInterfaceNetworkBasics(field, networkExists, idx, iface, networkData, config, numOfInterfaces)...)
+		causes = append(causes, validateInterfaceNetworkBasics(field, networkAssigned, idx, iface, networkData, config, numOfInterfaces)...)
 
 		causes = append(causes, validateInterfaceNameUnique(field, networkInterfaceMap, iface, idx)...)
 		causes = append(causes, validateInterfaceNameFormat(field, iface, idx)...)
@@ -287,8 +302,8 @@ func validateNetworksMatchInterfaces(field *k8sfield.Path, spec *v1.VirtualMachi
 	return networkInterfaceMap, causes, done
 }
 
-func validateInterfaceNetworkBasics(field *k8sfield.Path, networkExists bool, idx int, iface v1.Interface, networkData *v1.Network, config *virtconfig.ClusterConfig, numOfInterfaces int) (causes []metav1.StatusCause) {
-	if !networkExists {
+func validateInterfaceNetworkBasics(field *k8sfield.Path, networkAssigned bool, idx int, iface v1.Interface, networkData *v1.Network, config *virtconfig.ClusterConfig, numOfInterfaces int) (causes []metav1.StatusCause) {
+	if !networkAssigned && idx == numOfInterfaces-1 {
 		causes = appendStatusCauseForNetworkNotFound(field, causes, idx, iface)
 	} else if iface.Slirp != nil && networkData.Pod == nil {
 		causes = appendStatusCauseForSlirpWithoutPodNetwork(field, causes, idx)
