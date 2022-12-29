@@ -81,19 +81,25 @@ func NewVMIReplicaSet(vmiInformer cache.SharedIndexInformer, vmiRSInformer cache
 		statusUpdater: status.NewVMIRSStatusUpdater(clientset),
 	}
 
-	c.vmiRSInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+	_, err := c.vmiRSInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc:    c.addReplicaSet,
 		DeleteFunc: c.deleteReplicaSet,
 		UpdateFunc: c.updateReplicaSet,
 	})
+	if err != nil {
+		return c, err
+	}
 
 	c.vmiInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc:    c.addVirtualMachine,
 		DeleteFunc: c.deleteVirtualMachine,
 		UpdateFunc: c.updateVirtualMachine,
 	})
+	if err != nil {
+		return c, err
+	}
 
-	return c
+	return c, nil
 }
 
 type VMIReplicaSet struct {

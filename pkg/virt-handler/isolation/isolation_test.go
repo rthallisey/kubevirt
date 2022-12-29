@@ -56,7 +56,8 @@ var _ = Describe("IsolationResult", func() {
 		var tmpDir string
 
 		BeforeEach(func() {
-			ctrl = gomock.NewController(GinkgoT())
+			ctrl, err = gomock.NewController(GinkgoT())
+			Expect(err).ToNot(HaveOccurred())
 			tmpDir = GinkgoT().TempDir()
 			root, err := safepath.JoinAndResolveWithRelativeRoot(filepath.Join("/proc/self/root", tmpDir))
 			Expect(err).ToNot(HaveOccurred())

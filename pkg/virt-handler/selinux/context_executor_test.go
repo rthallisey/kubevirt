@@ -22,7 +22,8 @@ var _ = Describe("SELinux context executor", func() {
 	)
 
 	BeforeEach(func() {
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		executor = NewMockExecutor(ctrl)
 
 		executor.

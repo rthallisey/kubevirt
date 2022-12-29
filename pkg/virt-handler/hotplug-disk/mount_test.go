@@ -132,7 +132,8 @@ var _ = Describe("HotplugVolume", func() {
 	}
 
 	BeforeEach(func() {
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 
 		// cgroups mock setup
 		cgroupManagerMock = cgroup.NewMockManager(ctrl)

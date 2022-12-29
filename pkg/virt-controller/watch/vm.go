@@ -109,7 +109,7 @@ func NewVMController(vmiInformer cache.SharedIndexInformer,
 	instancetypeMethods instancetype.Methods,
 	recorder record.EventRecorder,
 	clientset kubecli.KubevirtClient,
-	clusterConfig *virtconfig.ClusterConfig) *VMController {
+	clusterConfig *virtconfig.ClusterConfig) (*VMController, error) {
 
 	proxy := &sarProxy{client: clientset}
 
@@ -132,25 +132,33 @@ func NewVMController(vmiInformer cache.SharedIndexInformer,
 		clusterConfig: clusterConfig,
 	}
 
-	c.vmInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+	_, err := c.vmInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc:    c.addVirtualMachine,
 		DeleteFunc: c.deleteVirtualMachine,
 		UpdateFunc: c.updateVirtualMachine,
 	})
+	if err != nil {
+		return c, err
+	}
 
-	c.vmiInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+	_, err = c.vmiInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc:    c.addVirtualMachineInstance,
 		DeleteFunc: c.deleteVirtualMachineInstance,
 		UpdateFunc: c.updateVirtualMachineInstance,
 	})
-
-	c.dataVolumeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
+	if err != nil {
+		return c, err
+	}
+	_, err = c.dataVolumeInformer.AddEventHandler(cache.ResourceEventHandlerFuncs{
 		AddFunc:    c.addDataVolume,
 		DeleteFunc: c.deleteDataVolume,
 		UpdateFunc: c.updateDataVolume,
 	})
+	if err != nil {
+		return c, err
+	}
 
-	return c
+	return c, nil
 }
 
 type sarProxy struct {

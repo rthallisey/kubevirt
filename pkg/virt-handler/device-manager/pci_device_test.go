@@ -46,7 +46,8 @@ var _ = Describe("PCI Device", func() {
 		}
 
 		By("mocking PCI functions to simulate a vfio-pci device at " + fakeAddress)
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		mockPCI = NewMockDeviceHandler(ctrl)
 		Handler = mockPCI
 		// Force pre-defined returned values and ensure the function only get called exacly once each on 0000:00:00.0

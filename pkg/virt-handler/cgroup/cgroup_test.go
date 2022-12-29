@@ -70,7 +70,8 @@ var _ = Describe("cgroup manager", func() {
 	}
 
 	BeforeEach(func() {
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		rulesDefined = make([]*devices.Rule, 0)
 	})
 

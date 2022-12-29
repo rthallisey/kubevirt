@@ -50,7 +50,7 @@ type VMCloneController struct {
 	cloneStatusUpdater *status.CloneStatusUpdater
 }
 
-func NewVmCloneController(client kubecli.KubevirtClient, vmCloneInformer, snapshotInformer, restoreInformer, vmInformer, snapshotContentInformer cache.SharedIndexInformer, recorder record.EventRecorder) *VMCloneController {
+func NewVmCloneController(client kubecli.KubevirtClient, vmCloneInformer, snapshotInformer, restoreInformer, vmInformer, snapshotContentInformer cache.SharedIndexInformer, recorder record.EventRecorder) (*VMCloneController, error) {
 	ctrl := VMCloneController{
 		client:                  client,
 		vmCloneInformer:         vmCloneInformer,
@@ -64,31 +64,40 @@ func NewVmCloneController(client kubecli.KubevirtClient, vmCloneInformer, snapsh
 		cloneStatusUpdater:      status.NewCloneStatusUpdater(client),
 	}
 
-	ctrl.vmCloneInformer.AddEventHandler(
+	_, err := ctrl.vmCloneInformer.AddEventHandler(
 		cache.ResourceEventHandlerFuncs{
 			AddFunc:    ctrl.handleVMClone,
 			UpdateFunc: func(oldObj, newObj interface{}) { ctrl.handleVMClone(newObj) },
 			DeleteFunc: ctrl.handleVMClone,
 		},
 	)
+	if err != nil {
+		return &ctrl, err
+	}
 
-	ctrl.snapshotInformer.AddEventHandler(
+	_, err = ctrl.snapshotInformer.AddEventHandler(
 		cache.ResourceEventHandlerFuncs{
 			AddFunc:    ctrl.handleSnapshot,
 			UpdateFunc: func(oldObj, newObj interface{}) { ctrl.handleSnapshot(newObj) },
 			DeleteFunc: ctrl.handleSnapshot,
 		},
 	)
+	if err != nil {
+		return &ctrl, err
+	}
 
-	ctrl.restoreInformer.AddEventHandler(
+	_, err = ctrl.restoreInformer.AddEventHandler(
 		cache.ResourceEventHandlerFuncs{
 			AddFunc:    ctrl.handleRestore,
 			UpdateFunc: func(oldObj, newObj interface{}) { ctrl.handleRestore(newObj) },
 			DeleteFunc: ctrl.handleRestore,
 		},
 	)
+	if err != nil {
+		return &ctrl, err
+	}
 
-	return &ctrl
+	return &ctrl, err
 }
 
 func (ctrl *VMCloneController) handleVMClone(obj interface{}) {

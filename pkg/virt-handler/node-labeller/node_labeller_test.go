@@ -76,7 +76,8 @@ var _ = Describe("Node-labeller ", func() {
 	BeforeEach(func() {
 		var err error
 		stop = make(chan struct{})
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 
 		kubeClient = fake.NewSimpleClientset()
 		virtClient = kubecli.NewMockKubevirtClient(ctrl)

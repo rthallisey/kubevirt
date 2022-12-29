@@ -175,7 +175,9 @@ var _ = Describe("VirtualMachineInstance", func() {
 		recorder.IncludeObject = true
 
 		clientTest = fake.NewSimpleClientset()
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
+
 		virtClient = kubecli.NewMockKubevirtClient(ctrl)
 		virtClient.EXPECT().CoreV1().Return(clientTest.CoreV1()).AnyTimes()
 		vmiInterface = kubecli.NewMockVirtualMachineInstanceInterface(ctrl)
@@ -204,7 +206,7 @@ var _ = Describe("VirtualMachineInstance", func() {
 		mockHotplugVolumeMounter = hotplug_volume.NewMockVolumeMounter(ctrl)
 
 		migrationProxy := migrationproxy.NewMigrationProxyManager(tlsConfig, tlsConfig, config)
-		controller = NewController(recorder,
+		controller, err = NewController(recorder,
 			virtClient,
 			host,
 			podIpAddress,
@@ -223,6 +225,7 @@ var _ = Describe("VirtualMachineInstance", func() {
 			nil,
 			"",
 		)
+		Expect(err).ToNot(HaveOccurred())
 		controller.hotplugVolumeMounter = mockHotplugVolumeMounter
 		controller.virtLauncherFSRunDirPattern = filepath.Join(shareDir, "%d")
 

@@ -48,7 +48,8 @@ const (
 var nlController *NodeLabeller
 
 var _ = BeforeSuite(func() {
-	ctrl := gomock.NewController(GinkgoT())
+	ctrl, err := gomock.NewController(GinkgoT())
+	Expect(err).ToNot(HaveOccurred())
 	virtClient := kubecli.NewMockKubevirtClient(ctrl)
 
 	kv := &kubevirtv1.KubeVirt{

@@ -161,10 +161,12 @@ var _ = Describe("Virt remote commands", func() {
 				ctrl          *gomock.Controller
 				mockCmdClient *cmdv1.MockCmdClient
 				client        LauncherClient
+				err           error
 			)
 
 			BeforeEach(func() {
-				ctrl = gomock.NewController(GinkgoT())
+				ctrl, err = gomock.NewController(GinkgoT())
+				Expect(err).ToNot(HaveOccurred())
 				mockCmdClient = cmdv1.NewMockCmdClient(ctrl)
 				client = newV1Client(mockCmdClient, nil)
 			})

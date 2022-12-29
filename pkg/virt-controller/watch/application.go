@@ -585,7 +585,7 @@ func (vca *VirtControllerApp) initCommon() {
 
 	topologyHinter := topology.NewTopologyHinter(vca.nodeInformer.GetStore(), vca.vmiInformer.GetStore(), runtime.GOARCH, vca.clusterConfig)
 
-	vca.vmiController = NewVMIController(vca.templateService,
+	vca.vmiController, err = NewVMIController(vca.templateService,
 		vca.vmiInformer,
 		vca.vmInformer,
 		vca.kvPodInformer,
@@ -601,9 +601,14 @@ func (vca *VirtControllerApp) initCommon() {
 		vca.onOpenshift,
 	)
 
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "node-controller")
-	vca.nodeController = NewNodeController(vca.clientSet, vca.nodeInformer, vca.vmiInformer, recorder)
-	vca.migrationController = NewMigrationController(
+	vca.nodeController, err = NewNodeController(vca.clientSet, vca.nodeInformer, vca.vmiInformer, recorder)
+
+	vca.migrationController, err = NewMigrationController(
 		vca.templateService,
 		vca.vmiInformer,
 		vca.kvPodInformer,
@@ -619,29 +624,43 @@ func (vca *VirtControllerApp) initCommon() {
 		vca.onOpenshift,
 	)
 
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 	vca.nodeTopologyUpdater = topology.NewNodeTopologyUpdater(vca.clientSet, topologyHinter, vca.nodeInformer)
 }
 
 func (vca *VirtControllerApp) initReplicaSet() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "virtualmachinereplicaset-controller")
-	vca.rsController = NewVMIReplicaSet(vca.vmiInformer, vca.rsInformer, recorder, vca.clientSet, controller.BurstReplicas)
+	var err error
+	vca.rsController, err = NewVMIReplicaSet(vca.vmiInformer, vca.rsInformer, recorder, vca.clientSet, controller.BurstReplicas)
+	if err != nil {
+		golog.Fatal(err)
+	}
 }
 
 func (vca *VirtControllerApp) initPool() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "virtualmachinepool-controller")
-	vca.poolController = NewPoolController(vca.clientSet,
+	var err error
+	vca.poolController, err = NewPoolController(vca.clientSet,
 		vca.vmiInformer,
 		vca.vmInformer,
 		vca.poolInformer,
 		vca.controllerRevisionInformer,
 		recorder,
 		controller.BurstReplicas)
+
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 }
 
-func (vca *VirtControllerApp) initVirtualMachines() {
+func (vca *VirtControllerApp) initVirtualMachines() error {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "virtualmachine-controller")
-
-	vca.vmController = NewVMController(
+	var err error
+	vca.vmController, err = NewVMController(
 		vca.vmiInformer,
 		vca.vmInformer,
 		vca.dataVolumeInformer,
@@ -651,11 +670,17 @@ func (vca *VirtControllerApp) initVirtualMachines() {
 		recorder,
 		vca.clientSet,
 		vca.clusterConfig)
+
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 }
 
 func (vca *VirtControllerApp) initDisruptionBudgetController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "disruptionbudget-controller")
-	vca.disruptionBudgetController = disruptionbudget.NewDisruptionBudgetController(
+	var err error
+	vca.disruptionBudgetController, err = disruptionbudget.NewDisruptionBudgetController(
 		vca.vmiInformer,
 		vca.pdbInformer,
 		vca.allPodInformer,
@@ -665,11 +690,16 @@ func (vca *VirtControllerApp) initDisruptionBudgetController() {
 		vca.clusterConfig,
 	)
 
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 }
 
 func (vca *VirtControllerApp) initWorkloadUpdaterController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "workload-update-controller")
-	vca.workloadUpdateController = workloadupdater.NewWorkloadUpdateController(
+	var err error
+	vca.workloadUpdateController, err = workloadupdater.NewWorkloadUpdateController(
 		vca.launcherImage,
 		vca.vmiInformer,
 		vca.kvPodInformer,
@@ -678,11 +708,17 @@ func (vca *VirtControllerApp) initWorkloadUpdaterController() {
 		recorder,
 		vca.clientSet,
 		vca.clusterConfig)
+
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 }
 
 func (vca *VirtControllerApp) initEvacuationController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "disruptionbudget-controller")
-	vca.evacuationController = evacuation.NewEvacuationController(
+	var err error
+	vca.evacuationController, err = evacuation.NewEvacuationController(
 		vca.vmiInformer,
 		vca.migrationInformer,
 		vca.nodeInformer,
@@ -691,10 +727,16 @@ func (vca *VirtControllerApp) initEvacuationController() {
 		vca.clientSet,
 		vca.clusterConfig,
 	)
+
+	if err != nil {
+		golog.Fatal(err)
+	}
+
 }
 
 func (vca *VirtControllerApp) initSnapshotController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "snapshot-controller")
+
 	vca.snapshotController = &snapshot.VMSnapshotController{
 		Client:                    vca.clientSet,
 		VMSnapshotInformer:        vca.vmSnapshotInformer,
@@ -715,6 +757,7 @@ func (vca *VirtControllerApp) initSnapshotController() {
 
 func (vca *VirtControllerApp) initRestoreController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "restore-controller")
+
 	vca.restoreController = &snapshot.VMRestoreController{
 		Client:                    vca.clientSet,
 		VMRestoreInformer:         vca.vmRestoreInformer,
@@ -762,9 +805,13 @@ func (vca *VirtControllerApp) initExportController() {
 
 func (vca *VirtControllerApp) initCloneController() {
 	recorder := vca.newRecorder(k8sv1.NamespaceAll, "clone-controller")
-	vca.vmCloneController = clone.NewVmCloneController(
+	var err error
+	vca.vmCloneController, err = clone.NewVmCloneController(
 		vca.clientSet, vca.vmCloneInformer, vca.vmSnapshotInformer, vca.vmRestoreInformer, vca.vmInformer, vca.vmSnapshotContentInformer, recorder,
 	)
+	if err != nil {
+		golog.Fatal(err)
+	}
 }
 
 func (vca *VirtControllerApp) leaderProbe(_ *restful.Request, response *restful.Response) {

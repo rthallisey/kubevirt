@@ -133,7 +133,8 @@ var _ = Describe("Mediated Devices Types configuration", func() {
 
 	BeforeEach(func() {
 		By("mocking MDEV functions to simulate an mdev creation and removal")
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		clientTest = fake.NewSimpleClientset()
 		mockMDEV = NewMockDeviceHandler(ctrl)
 		Handler = mockMDEV

@@ -63,7 +63,8 @@ var _ = Describe("Device Controller", func() {
 
 	BeforeEach(func() {
 		clientTest = fake.NewSimpleClientset()
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		mockPCI = NewMockDeviceHandler(ctrl)
 		mockPCI.EXPECT().GetDevicePCIID(gomock.Any(), gomock.Any()).Return("1234:5678", nil).AnyTimes()
 		Handler = mockPCI

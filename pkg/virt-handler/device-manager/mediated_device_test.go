@@ -103,7 +103,8 @@ var _ = Describe("Mediated Device", func() {
 	Context("discover devices", func() {
 		BeforeEach(func() {
 			By("mocking PCI and MDEV functions to simulate an mdev an its parent PCI device")
-			ctrl = gomock.NewController(GinkgoT())
+			ctrl, err = gomock.NewController(GinkgoT())
+			Expect(err).ToNot(HaveOccurred())
 			mockPCI = NewMockDeviceHandler(ctrl)
 			Handler = mockPCI
 			// Force pre-defined returned values and ensure the function only get called exacly once each on 0000:00:00.0

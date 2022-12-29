@@ -89,7 +89,8 @@ var _ = Describe("Domain informer", func() {
 		informer, err = NewSharedInformer(shareDir, 10, nil, nil, time.Duration(resyncPeriod)*time.Second)
 		Expect(err).ToNot(HaveOccurred())
 
-		ctrl = gomock.NewController(GinkgoT())
+		ctrl, err = gomock.NewController(GinkgoT())
+		Expect(err).ToNot(HaveOccurred())
 		domainManager = virtwrap.NewMockDomainManager(ctrl)
 	})
 

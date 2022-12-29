@@ -82,7 +82,8 @@ var _ = Describe("Inotify", func() {
 				0,
 				cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc})
 
-			informer.AddEventHandler(controller.NewResourceEventHandlerFuncsForWorkqueue(queue))
+			_, err = informer.AddEventHandler(controller.NewResourceEventHandlerFuncsForWorkqueue(queue))
+			Expect(err).ToNot(HaveOccurred())
 			go informer.Run(stopInformer)
 			Expect(cache.WaitForCacheSync(stopInformer, informer.HasSynced)).To(BeTrue())
 
