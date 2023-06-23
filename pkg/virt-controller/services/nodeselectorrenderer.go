@@ -162,7 +162,7 @@ func makeHVFeatureLabelTable(vmiFeatures *v1.Features) []hvFeatureLabel {
 	// VAPIC, Relaxed, Spinlocks, VendorID
 	// VPIndex, SyNIC: depend on both MSR and capability
 	// IPI, TLBFlush: depend on KVM Capabilities
-	// Runtime, Reset, SyNICTimer, Frequencies, Reenlightenment: depend on KVM MSRs availability
+	// Runtime, Reset, SyNICTimer, Frequencies, Reenlightenment, Crash: depend on KVM MSRs availability
 	// EVMCS: depends on KVM capability, but the only way to know that is enable it, QEMU doesn't do
 	// any check before that, so we leave it out
 	//
@@ -177,6 +177,10 @@ func makeHVFeatureLabelTable(vmiFeatures *v1.Features) []hvFeatureLabel {
 	}
 
 	return []hvFeatureLabel{
+		{
+			Feature: hyperv.Crash,
+			Label:   "crash",
+		},
 		{
 			Feature: hyperv.VPIndex,
 			Label:   "vpindex",

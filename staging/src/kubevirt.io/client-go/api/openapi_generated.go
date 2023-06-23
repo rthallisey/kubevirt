@@ -17496,6 +17496,12 @@ func schema_kubevirtio_api_core_v1_FeatureHyperv(ref common.ReferenceCallback) c
 							Ref:         ref("kubevirt.io/api/core/v1.FeatureSpinlocks"),
 						},
 					},
+					"crash": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Crash enables additional crash information outputted in QEMU log. Defaults to the machine type setting.",
+							Ref:         ref("kubevirt.io/api/core/v1.FeatureState"),
+						},
+					},
 					"vpindex": {
 						SchemaProps: spec.SchemaProps{
 							Description: "VPIndex enables the Virtual Processor Index to help windows identifying virtual processors. Defaults to the machine type setting.",

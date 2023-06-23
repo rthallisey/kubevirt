@@ -62,6 +62,7 @@ var _ = Describe("Defaults", func() {
 				Relaxed:         &v1.FeatureState{},
 				VAPIC:           &v1.FeatureState{},
 				Spinlocks:       &v1.FeatureSpinlocks{},
+				Crash:           &v1.FeatureState{},
 				VPIndex:         &v1.FeatureState{},
 				Runtime:         &v1.FeatureState{},
 				SyNIC:           &v1.FeatureState{},
@@ -85,6 +86,7 @@ var _ = Describe("Defaults", func() {
 		Expect(*hyperv.VAPIC.Enabled).To(BeTrue())
 		Expect(*hyperv.Spinlocks.Enabled).To(BeTrue())
 		Expect(*hyperv.Spinlocks.Retries).To(Equal(uint32(4096)))
+		Expect(*hyperv.Crash.Enabled).To(BeTrue())
 		Expect(*hyperv.VPIndex.Enabled).To(BeTrue())
 		Expect(*hyperv.Runtime.Enabled).To(BeTrue())
 		Expect(*hyperv.SyNIC.Enabled).To(BeTrue())
@@ -110,6 +112,7 @@ var _ = Describe("Defaults", func() {
 				Relaxed:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
 				VAPIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
 				Spinlocks:       &v1.FeatureSpinlocks{Enabled: pointer.BoolPtr(true)},
+				Crash:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
 				VPIndex:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
 				Runtime:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
 				SyNIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
@@ -132,6 +135,7 @@ var _ = Describe("Defaults", func() {
 		Expect(*hyperv.VAPIC.Enabled).To(BeFalse())
 		Expect(*hyperv.Spinlocks.Enabled).To(BeTrue())
 		Expect(*hyperv.Spinlocks.Retries).To(Equal(uint32(4096)))
+		Expect(*hyperv.Crash.Enabled).To(BeFalse())
 		Expect(*hyperv.VPIndex.Enabled).To(BeFalse())
 		Expect(*hyperv.Runtime.Enabled).To(BeTrue())
 		Expect(*hyperv.SyNIC.Enabled).To(BeFalse())
@@ -150,6 +154,7 @@ var _ = Describe("Defaults", func() {
 				Relaxed:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
 				VAPIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
 				Spinlocks:       &v1.FeatureSpinlocks{Enabled: pointer.BoolPtr(false)},
+				Crash:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
 				VPIndex:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
 				Runtime:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
 				SyNIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
@@ -172,6 +177,7 @@ var _ = Describe("Defaults", func() {
 		Expect(*hyperv.VAPIC.Enabled).To(BeTrue())
 		Expect(*hyperv.Spinlocks.Enabled).To(BeFalse())
 		Expect(hyperv.Spinlocks.Retries).To(BeNil())
+		Expect(*hyperv.Crash.Enabled).To(BeTrue())
 		Expect(*hyperv.VPIndex.Enabled).To(BeTrue())
 		Expect(*hyperv.Runtime.Enabled).To(BeFalse())
 		Expect(*hyperv.SyNIC.Enabled).To(BeTrue())

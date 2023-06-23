@@ -1538,6 +1538,7 @@ var _ = Describe("Instancetype and Preferences", func() {
 								Enabled: pointer.Bool(true),
 								Retries: &spinLockRetries,
 							},
+							Crash:   &v1.FeatureState{},
 							VPIndex: &v1.FeatureState{},
 							Runtime: &v1.FeatureState{},
 							SyNIC:   &v1.FeatureState{},

@@ -1283,6 +1283,11 @@ func (in *FeatureHyperv) DeepCopyInto(out *FeatureHyperv) {
 		*out = new(FeatureSpinlocks)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.Crash != nil {
+		in, out := &in.Crash, &out.Crash
+		*out = new(FeatureState)
+		**out = **in
+	}
 	if in.VPIndex != nil {
 		in, out := &in.VPIndex, &out.VPIndex
 		*out = new(FeatureState)

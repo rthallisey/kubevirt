@@ -308,6 +308,7 @@ var _ = Describe("Converter", func() {
 					Relaxed:         &v1.FeatureState{Enabled: False()},
 					VAPIC:           &v1.FeatureState{Enabled: True()},
 					Spinlocks:       &v1.FeatureSpinlocks{Enabled: True()},
+					Crash:           &v1.FeatureState{Enabled: True()},
 					VPIndex:         &v1.FeatureState{Enabled: True()},
 					Runtime:         &v1.FeatureState{Enabled: False()},
 					SyNIC:           &v1.FeatureState{Enabled: True()},
@@ -710,6 +711,7 @@ var _ = Describe("Converter", func() {
       <relaxed state="off"></relaxed>
       <vapic state="on"></vapic>
       <spinlocks state="on" retries="4096"></spinlocks>
+      <crash state="on"></crash>
       <vpindex state="on"></vpindex>
       <runtime state="off"></runtime>
       <synic state="on"></synic>
@@ -909,6 +911,7 @@ var _ = Describe("Converter", func() {
       <relaxed state="off"></relaxed>
       <vapic state="on"></vapic>
       <spinlocks state="on" retries="4096"></spinlocks>
+      <crash state="on"></crash>
       <vpindex state="on"></vpindex>
       <runtime state="off"></runtime>
       <synic state="on"></synic>
@@ -1114,6 +1117,7 @@ var _ = Describe("Converter", func() {
       <relaxed state="off"></relaxed>
       <vapic state="on"></vapic>
       <spinlocks state="on" retries="4096"></spinlocks>
+      <crash state="on"></crash>
       <vpindex state="on"></vpindex>
       <runtime state="off"></runtime>
       <synic state="on"></synic>
@@ -1327,6 +1331,7 @@ var _ = Describe("Converter", func() {
       <relaxed state="off"></relaxed>
       <vapic state="on"></vapic>
       <spinlocks state="on" retries="4096"></spinlocks>
+      <crash state="on"></crash>
       <vpindex state="on"></vpindex>
       <runtime state="off"></runtime>
       <synic state="on"></synic>

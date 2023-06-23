@@ -5994,6 +5994,17 @@ var CRDsValidation map[string]string = map[string]string{
                         hyperv:
                           description: Defaults to the machine type setting.
                           properties:
+                            crash:
+                              description: Crash enables additional crash information
+                                outputted in QEMU log. Defaults to the machine type
+                                setting.
+                              properties:
+                                enabled:
+                                  description: Enabled determines if the feature should
+                                    be enabled or disabled on the guest. Defaults
+                                    to true.
+                                  type: boolean
+                              type: object
                             evmcs:
                               description: EVMCS Speeds up L2 vmexits, but disables
                                 other virtualization features. Requires vapic. Defaults
@@ -8396,6 +8407,15 @@ var CRDsValidation map[string]string = map[string]string{
               description: PreferredHyperv optionally enables and configures HyperV
                 features
               properties:
+                crash:
+                  description: Crash enables additional crash information outputted
+                    in QEMU log. Defaults to the machine type setting.
+                  properties:
+                    enabled:
+                      description: Enabled determines if the feature should be enabled
+                        or disabled on the guest. Defaults to true.
+                      type: boolean
+                  type: object
                 evmcs:
                   description: EVMCS Speeds up L2 vmexits, but disables other virtualization
                     features. Requires vapic. Defaults to the machine type setting.
@@ -10492,6 +10512,15 @@ var CRDsValidation map[string]string = map[string]string{
                 hyperv:
                   description: Defaults to the machine type setting.
                   properties:
+                    crash:
+                      description: Crash enables additional crash information outputted
+                        in QEMU log. Defaults to the machine type setting.
+                      properties:
+                        enabled:
+                          description: Enabled determines if the feature should be
+                            enabled or disabled on the guest. Defaults to true.
+                          type: boolean
+                      type: object
                     evmcs:
                       description: EVMCS Speeds up L2 vmexits, but disables other
                         virtualization features. Requires vapic. Defaults to the machine
@@ -13153,6 +13182,15 @@ var CRDsValidation map[string]string = map[string]string{
                 hyperv:
                   description: Defaults to the machine type setting.
                   properties:
+                    crash:
+                      description: Crash enables additional crash information outputted
+                        in QEMU log. Defaults to the machine type setting.
+                      properties:
+                        enabled:
+                          description: Enabled determines if the feature should be
+                            enabled or disabled on the guest. Defaults to true.
+                          type: boolean
+                      type: object
                     evmcs:
                       description: EVMCS Speeds up L2 vmexits, but disables other
                         virtualization features. Requires vapic. Defaults to the machine
@@ -15298,6 +15336,17 @@ var CRDsValidation map[string]string = map[string]string{
                         hyperv:
                           description: Defaults to the machine type setting.
                           properties:
+                            crash:
+                              description: Crash enables additional crash information
+                                outputted in QEMU log. Defaults to the machine type
+                                setting.
+                              properties:
+                                enabled:
+                                  description: Enabled determines if the feature should
+                                    be enabled or disabled on the guest. Defaults
+                                    to true.
+                                  type: boolean
+                              type: object
                             evmcs:
                               description: EVMCS Speeds up L2 vmexits, but disables
                                 other virtualization features. Requires vapic. Defaults
@@ -19612,6 +19661,17 @@ var CRDsValidation map[string]string = map[string]string{
                                 hyperv:
                                   description: Defaults to the machine type setting.
                                   properties:
+                                    crash:
+                                      description: Crash enables additional crash
+                                        information outputted in QEMU log. Defaults
+                                        to the machine type setting.
+                                      properties:
+                                        enabled:
+                                          description: Enabled determines if the feature
+                                            should be enabled or disabled on the guest.
+                                            Defaults to true.
+                                          type: boolean
+                                      type: object
                                     evmcs:
                                       description: EVMCS Speeds up L2 vmexits, but
                                         disables other virtualization features. Requires
@@ -21394,6 +21454,15 @@ var CRDsValidation map[string]string = map[string]string{
               description: PreferredHyperv optionally enables and configures HyperV
                 features
               properties:
+                crash:
+                  description: Crash enables additional crash information outputted
+                    in QEMU log. Defaults to the machine type setting.
+                  properties:
+                    enabled:
+                      description: Enabled determines if the feature should be enabled
+                        or disabled on the guest. Defaults to true.
+                      type: boolean
+                  type: object
                 evmcs:
                   description: EVMCS Speeds up L2 vmexits, but disables other virtualization
                     features. Requires vapic. Defaults to the machine type setting.
@@ -24693,6 +24762,17 @@ var CRDsValidation map[string]string = map[string]string{
                                     hyperv:
                                       description: Defaults to the machine type setting.
                                       properties:
+                                        crash:
+                                          description: Crash enables additional crash
+                                            information outputted in QEMU log. Defaults
+                                            to the machine type setting.
+                                          properties:
+                                            enabled:
+                                              description: Enabled determines if the
+                                                feature should be enabled or disabled
+                                                on the guest. Defaults to true.
+                                              type: boolean
+                                          type: object
                                         evmcs:
                                           description: EVMCS Speeds up L2 vmexits,
                                             but disables other virtualization features.

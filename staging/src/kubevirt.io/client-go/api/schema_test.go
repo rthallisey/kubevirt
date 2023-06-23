@@ -111,6 +111,9 @@ var exampleJSONFmt = `{
             "enabled": true,
             "spinlocks": 4096
           },
+          "crash": {
+            "enabled": false
+          },
           "vpindex": {
             "enabled": false
           },
@@ -332,6 +335,7 @@ var _ = Describe("Schema", func() {
 				Relaxed:         &v12.FeatureState{Enabled: pointer.BoolPtr(true)},
 				VAPIC:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
 				Spinlocks:       &v12.FeatureSpinlocks{Enabled: pointer.BoolPtr(true)},
+				Crash:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
 				VPIndex:         &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
 				Runtime:         &v12.FeatureState{Enabled: pointer.BoolPtr(true)},
 				SyNIC:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},

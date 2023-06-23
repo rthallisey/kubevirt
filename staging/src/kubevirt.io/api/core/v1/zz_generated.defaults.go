@@ -87,6 +87,9 @@ func SetObjectDefaults_VirtualMachine(in *VirtualMachine) {
 				if in.Spec.Template.Spec.Domain.Features.Hyperv.Spinlocks != nil {
 					SetDefaults_FeatureSpinlocks(in.Spec.Template.Spec.Domain.Features.Hyperv.Spinlocks)
 				}
+				if in.Spec.Template.Spec.Domain.Features.Hyperv.Crash != nil {
+					SetDefaults_FeatureState(in.Spec.Template.Spec.Domain.Features.Hyperv.Crash)
+				}
 				if in.Spec.Template.Spec.Domain.Features.Hyperv.VPIndex != nil {
 					SetDefaults_FeatureState(in.Spec.Template.Spec.Domain.Features.Hyperv.VPIndex)
 				}
@@ -223,6 +226,9 @@ func SetObjectDefaults_VirtualMachineInstance(in *VirtualMachineInstance) {
 			if in.Spec.Domain.Features.Hyperv.Spinlocks != nil {
 				SetDefaults_FeatureSpinlocks(in.Spec.Domain.Features.Hyperv.Spinlocks)
 			}
+			if in.Spec.Domain.Features.Hyperv.Crash != nil {
+				SetDefaults_FeatureState(in.Spec.Domain.Features.Hyperv.Crash)
+			}
 			if in.Spec.Domain.Features.Hyperv.VPIndex != nil {
 				SetDefaults_FeatureState(in.Spec.Domain.Features.Hyperv.VPIndex)
 			}
@@ -349,6 +355,9 @@ func SetObjectDefaults_VirtualMachineInstancePreset(in *VirtualMachineInstancePr
 				if in.Spec.Domain.Features.Hyperv.Spinlocks != nil {
 					SetDefaults_FeatureSpinlocks(in.Spec.Domain.Features.Hyperv.Spinlocks)
 				}
+				if in.Spec.Domain.Features.Hyperv.Crash != nil {
+					SetDefaults_FeatureState(in.Spec.Domain.Features.Hyperv.Crash)
+				}
 				if in.Spec.Domain.Features.Hyperv.VPIndex != nil {
 					SetDefaults_FeatureState(in.Spec.Domain.Features.Hyperv.VPIndex)
 				}
@@ -469,6 +478,9 @@ func SetObjectDefaults_VirtualMachineInstanceReplicaSet(in *VirtualMachineInstan
 				}
 				if in.Spec.Template.Spec.Domain.Features.Hyperv.Spinlocks != nil {
 					SetDefaults_FeatureSpinlocks(in.Spec.Template.Spec.Domain.Features.Hyperv.Spinlocks)
+				}
+				if in.Spec.Template.Spec.Domain.Features.Hyperv.Crash != nil {
+					SetDefaults_FeatureState(in.Spec.Template.Spec.Domain.Features.Hyperv.Crash)
 				}
 				if in.Spec.Template.Spec.Domain.Features.Hyperv.VPIndex != nil {
 					SetDefaults_FeatureState(in.Spec.Template.Spec.Domain.Features.Hyperv.VPIndex)

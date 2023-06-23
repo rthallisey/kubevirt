@@ -593,6 +593,7 @@ func (FeatureHyperv) SwaggerDoc() map[string]string {
 		"relaxed":         "Relaxed instructs the guest OS to disable watchdog timeouts.\nDefaults to the machine type setting.\n+optional",
 		"vapic":           "VAPIC improves the paravirtualized handling of interrupts.\nDefaults to the machine type setting.\n+optional",
 		"spinlocks":       "Spinlocks allows to configure the spinlock retry attempts.\n+optional",
+		"crash":           "Crash enables additional crash information outputted in QEMU log.\nDefaults to the machine type setting.\n+optional",
 		"vpindex":         "VPIndex enables the Virtual Processor Index to help windows identifying virtual processors.\nDefaults to the machine type setting.\n+optional",
 		"runtime":         "Runtime improves the time accounting to improve scheduling in the guest.\nDefaults to the machine type setting.\n+optional",
 		"synic":           "SyNIC enables the Synthetic Interrupt Controller.\nDefaults to the machine type setting.\n+optional",

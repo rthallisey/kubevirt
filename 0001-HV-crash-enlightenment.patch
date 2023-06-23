@@ -1,0 +1,244 @@
+From 71937dbee6a1b7153061a515bc048d1c920a6969 Mon Sep 17 00:00:00 2001
+From: Ryan Hallisey <rhallisey@nvidia.com>
+Date: Fri, 23 Jun 2023 11:14:55 -0400
+Subject: [PATCH] HV-crash enlightenment
+
+---
+ pkg/instancetype/instancetype.go                       | 4 ++++
+ pkg/instancetype/instancetype_test.go                  | 1 +
+ pkg/virt-controller/services/nodeselectorrenderer.go   | 6 +++++-
+ pkg/virt-launcher/virtwrap/api/schema.go               | 1 +
+ pkg/virt-launcher/virtwrap/converter/converter.go      | 1 +
+ pkg/virt-launcher/virtwrap/converter/converter_test.go | 5 +++++
+ staging/src/kubevirt.io/api/core/v1/schema.go          | 4 ++++
+ staging/src/kubevirt.io/client-go/api/defaults_test.go | 6 ++++++
+ staging/src/kubevirt.io/client-go/api/schema_test.go   | 4 ++++
+ tests/hyperv_test.go                                   | 4 ++++
+ 10 files changed, 35 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/instancetype/instancetype.go b/pkg/instancetype/instancetype.go
+index 643035206..227ad2144 100644
+--- a/pkg/instancetype/instancetype.go
++++ b/pkg/instancetype/instancetype.go
+@@ -1298,6 +1298,10 @@ func applyHyperVFeaturePreferences(preferenceSpec *instancetypev1beta1.VirtualMa
+ 		vmiSpec.Domain.Features.Hyperv.VPIndex = preferenceSpec.Features.PreferredHyperv.VPIndex.DeepCopy()
+ 	}
+ 
++	if preferenceSpec.Features.PreferredHyperv.Crash != nil && vmiSpec.Domain.Features.Hyperv.Crash == nil {
++		vmiSpec.Domain.Features.Hyperv.Crash = preferenceSpec.Features.PreferredHyperv.Crash.DeepCopy()
++	}
++
+ 	if preferenceSpec.Features.PreferredHyperv.VendorID != nil && vmiSpec.Domain.Features.Hyperv.VendorID == nil {
+ 		vmiSpec.Domain.Features.Hyperv.VendorID = preferenceSpec.Features.PreferredHyperv.VendorID.DeepCopy()
+ 	}
+diff --git a/pkg/instancetype/instancetype_test.go b/pkg/instancetype/instancetype_test.go
+index 1a080247a..45d52fe95 100644
+--- a/pkg/instancetype/instancetype_test.go
++++ b/pkg/instancetype/instancetype_test.go
+@@ -1474,6 +1474,7 @@ var _ = Describe("Instancetype and Preferences", func() {
+ 								Enabled: pointer.Bool(true),
+ 								Retries: &spinLockRetries,
+ 							},
++							Crash:   &v1.FeatureState{},
+ 							VPIndex: &v1.FeatureState{},
+ 							Runtime: &v1.FeatureState{},
+ 							SyNIC:   &v1.FeatureState{},
+diff --git a/pkg/virt-controller/services/nodeselectorrenderer.go b/pkg/virt-controller/services/nodeselectorrenderer.go
+index 4c767c821..0cd9e65e1 100644
+--- a/pkg/virt-controller/services/nodeselectorrenderer.go
++++ b/pkg/virt-controller/services/nodeselectorrenderer.go
+@@ -162,7 +162,7 @@ func makeHVFeatureLabelTable(vmiFeatures *v1.Features) []hvFeatureLabel {
+ 	// VAPIC, Relaxed, Spinlocks, VendorID
+ 	// VPIndex, SyNIC: depend on both MSR and capability
+ 	// IPI, TLBFlush: depend on KVM Capabilities
+-	// Runtime, Reset, SyNICTimer, Frequencies, Reenlightenment: depend on KVM MSRs availability
++	// Runtime, Reset, SyNICTimer, Frequencies, Reenlightenment, Crash: depend on KVM MSRs availability
+ 	// EVMCS: depends on KVM capability, but the only way to know that is enable it, QEMU doesn't do
+ 	// any check before that, so we leave it out
+ 	//
+@@ -177,6 +177,10 @@ func makeHVFeatureLabelTable(vmiFeatures *v1.Features) []hvFeatureLabel {
+ 	}
+ 
+ 	return []hvFeatureLabel{
++		{
++			Feature: hyperv.Crash,
++			Label:   "crash",
++		},
+ 		{
+ 			Feature: hyperv.VPIndex,
+ 			Label:   "vpindex",
+diff --git a/pkg/virt-launcher/virtwrap/api/schema.go b/pkg/virt-launcher/virtwrap/api/schema.go
+index 465c6c6c1..d76371b6e 100644
+--- a/pkg/virt-launcher/virtwrap/api/schema.go
++++ b/pkg/virt-launcher/virtwrap/api/schema.go
+@@ -304,6 +304,7 @@ type FeatureHyperv struct {
+ 	Relaxed         *FeatureState     `xml:"relaxed,omitempty"`
+ 	VAPIC           *FeatureState     `xml:"vapic,omitempty"`
+ 	Spinlocks       *FeatureSpinlocks `xml:"spinlocks,omitempty"`
++	Crash           *FeatureState     `xml:"crash,omitempty"`
+ 	VPIndex         *FeatureState     `xml:"vpindex,omitempty"`
+ 	Runtime         *FeatureState     `xml:"runtime,omitempty"`
+ 	SyNIC           *FeatureState     `xml:"synic,omitempty"`
+diff --git a/pkg/virt-launcher/virtwrap/converter/converter.go b/pkg/virt-launcher/virtwrap/converter/converter.go
+index db3c0a903..579dec547 100644
+--- a/pkg/virt-launcher/virtwrap/converter/converter.go
++++ b/pkg/virt-launcher/virtwrap/converter/converter.go
+@@ -1119,6 +1119,7 @@ func Convert_v1_FeatureHyperv_To_api_FeatureHyperv(source *v1.FeatureHyperv, hyp
+ 	hyperv.SyNIC = convertFeatureState(source.SyNIC)
+ 	hyperv.SyNICTimer = convertV1ToAPISyNICTimer(source.SyNICTimer)
+ 	hyperv.VAPIC = convertFeatureState(source.VAPIC)
++	hyperv.Crash = convertFeatureState(source.Crash)
+ 	hyperv.VPIndex = convertFeatureState(source.VPIndex)
+ 	hyperv.Frequencies = convertFeatureState(source.Frequencies)
+ 	hyperv.Reenlightenment = convertFeatureState(source.Reenlightenment)
+diff --git a/pkg/virt-launcher/virtwrap/converter/converter_test.go b/pkg/virt-launcher/virtwrap/converter/converter_test.go
+index c11758dc3..38e61b20e 100644
+--- a/pkg/virt-launcher/virtwrap/converter/converter_test.go
++++ b/pkg/virt-launcher/virtwrap/converter/converter_test.go
+@@ -308,6 +308,7 @@ var _ = Describe("Converter", func() {
+ 					Relaxed:         &v1.FeatureState{Enabled: False()},
+ 					VAPIC:           &v1.FeatureState{Enabled: True()},
+ 					Spinlocks:       &v1.FeatureSpinlocks{Enabled: True()},
++					Crash:           &v1.FeatureState{Enabled: True()},
+ 					VPIndex:         &v1.FeatureState{Enabled: True()},
+ 					Runtime:         &v1.FeatureState{Enabled: False()},
+ 					SyNIC:           &v1.FeatureState{Enabled: True()},
+@@ -710,6 +711,7 @@ var _ = Describe("Converter", func() {
+       <relaxed state="off"></relaxed>
+       <vapic state="on"></vapic>
+       <spinlocks state="on" retries="4096"></spinlocks>
++      <crash state="on"></crash>
+       <vpindex state="on"></vpindex>
+       <runtime state="off"></runtime>
+       <synic state="on"></synic>
+@@ -909,6 +911,7 @@ var _ = Describe("Converter", func() {
+       <relaxed state="off"></relaxed>
+       <vapic state="on"></vapic>
+       <spinlocks state="on" retries="4096"></spinlocks>
++      <crash state="on"></crash>
+       <vpindex state="on"></vpindex>
+       <runtime state="off"></runtime>
+       <synic state="on"></synic>
+@@ -1114,6 +1117,7 @@ var _ = Describe("Converter", func() {
+       <relaxed state="off"></relaxed>
+       <vapic state="on"></vapic>
+       <spinlocks state="on" retries="4096"></spinlocks>
++      <crash state="on"></crash>
+       <vpindex state="on"></vpindex>
+       <runtime state="off"></runtime>
+       <synic state="on"></synic>
+@@ -1327,6 +1331,7 @@ var _ = Describe("Converter", func() {
+       <relaxed state="off"></relaxed>
+       <vapic state="on"></vapic>
+       <spinlocks state="on" retries="4096"></spinlocks>
++      <crash state="on"></crash>
+       <vpindex state="on"></vpindex>
+       <runtime state="off"></runtime>
+       <synic state="on"></synic>
+diff --git a/staging/src/kubevirt.io/api/core/v1/schema.go b/staging/src/kubevirt.io/api/core/v1/schema.go
+index 8c0fde6fa..4f4f81152 100644
+--- a/staging/src/kubevirt.io/api/core/v1/schema.go
++++ b/staging/src/kubevirt.io/api/core/v1/schema.go
+@@ -1075,6 +1075,10 @@ type FeatureHyperv struct {
+ 	// Spinlocks allows to configure the spinlock retry attempts.
+ 	// +optional
+ 	Spinlocks *FeatureSpinlocks `json:"spinlocks,omitempty"`
++	// Crash enables additional crash information outputted in QEMU log.
++	// Defaults to the machine type setting.
++	// +optional
++	Crash *FeatureState `json:"crash,omitempty"`
+ 	// VPIndex enables the Virtual Processor Index to help windows identifying virtual processors.
+ 	// Defaults to the machine type setting.
+ 	// +optional
+diff --git a/staging/src/kubevirt.io/client-go/api/defaults_test.go b/staging/src/kubevirt.io/client-go/api/defaults_test.go
+index 468c9c017..504d74158 100644
+--- a/staging/src/kubevirt.io/client-go/api/defaults_test.go
++++ b/staging/src/kubevirt.io/client-go/api/defaults_test.go
+@@ -62,6 +62,7 @@ var _ = Describe("Defaults", func() {
+ 				Relaxed:         &v1.FeatureState{},
+ 				VAPIC:           &v1.FeatureState{},
+ 				Spinlocks:       &v1.FeatureSpinlocks{},
++				Crash:           &v1.FeatureState{},
+ 				VPIndex:         &v1.FeatureState{},
+ 				Runtime:         &v1.FeatureState{},
+ 				SyNIC:           &v1.FeatureState{},
+@@ -85,6 +86,7 @@ var _ = Describe("Defaults", func() {
+ 		Expect(*hyperv.VAPIC.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Spinlocks.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Spinlocks.Retries).To(Equal(uint32(4096)))
++		Expect(*hyperv.Crash.Enabled).To(BeTrue())
+ 		Expect(*hyperv.VPIndex.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Runtime.Enabled).To(BeTrue())
+ 		Expect(*hyperv.SyNIC.Enabled).To(BeTrue())
+@@ -110,6 +112,7 @@ var _ = Describe("Defaults", func() {
+ 				Relaxed:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				VAPIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				Spinlocks:       &v1.FeatureSpinlocks{Enabled: pointer.BoolPtr(true)},
++				Crash:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				VPIndex:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				Runtime:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				SyNIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+@@ -132,6 +135,7 @@ var _ = Describe("Defaults", func() {
+ 		Expect(*hyperv.VAPIC.Enabled).To(BeFalse())
+ 		Expect(*hyperv.Spinlocks.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Spinlocks.Retries).To(Equal(uint32(4096)))
++		Expect(*hyperv.Crash.Enabled).To(BeFalse())
+ 		Expect(*hyperv.VPIndex.Enabled).To(BeFalse())
+ 		Expect(*hyperv.Runtime.Enabled).To(BeTrue())
+ 		Expect(*hyperv.SyNIC.Enabled).To(BeFalse())
+@@ -150,6 +154,7 @@ var _ = Describe("Defaults", func() {
+ 				Relaxed:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				VAPIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				Spinlocks:       &v1.FeatureSpinlocks{Enabled: pointer.BoolPtr(false)},
++				Crash:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				VPIndex:         &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				Runtime:         &v1.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				SyNIC:           &v1.FeatureState{Enabled: pointer.BoolPtr(true)},
+@@ -172,6 +177,7 @@ var _ = Describe("Defaults", func() {
+ 		Expect(*hyperv.VAPIC.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Spinlocks.Enabled).To(BeFalse())
+ 		Expect(hyperv.Spinlocks.Retries).To(BeNil())
++		Expect(*hyperv.Crash.Enabled).To(BeTrue())
+ 		Expect(*hyperv.VPIndex.Enabled).To(BeTrue())
+ 		Expect(*hyperv.Runtime.Enabled).To(BeFalse())
+ 		Expect(*hyperv.SyNIC.Enabled).To(BeTrue())
+diff --git a/staging/src/kubevirt.io/client-go/api/schema_test.go b/staging/src/kubevirt.io/client-go/api/schema_test.go
+index 8f6c6dbd0..d2499e555 100644
+--- a/staging/src/kubevirt.io/client-go/api/schema_test.go
++++ b/staging/src/kubevirt.io/client-go/api/schema_test.go
+@@ -111,6 +111,9 @@ var exampleJSONFmt = `{
+             "enabled": true,
+             "spinlocks": 4096
+           },
++          "crash": {
++            "enabled": false
++          },
+           "vpindex": {
+             "enabled": false
+           },
+@@ -332,6 +335,7 @@ var _ = Describe("Schema", func() {
+ 				Relaxed:         &v12.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				VAPIC:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				Spinlocks:       &v12.FeatureSpinlocks{Enabled: pointer.BoolPtr(true)},
++				Crash:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				VPIndex:         &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
+ 				Runtime:         &v12.FeatureState{Enabled: pointer.BoolPtr(true)},
+ 				SyNIC:           &v12.FeatureState{Enabled: pointer.BoolPtr(false)},
+diff --git a/tests/hyperv_test.go b/tests/hyperv_test.go
+index 303d68d6e..07f0ff7b0 100644
+--- a/tests/hyperv_test.go
++++ b/tests/hyperv_test.go
+@@ -186,6 +186,10 @@ var _ = Describe("[Serial][sig-compute] Hyper-V enlightenments", Serial, decorat
+ 				features := v1.FeatureHyperv{}
+ 				trueV := true
+ 				switch label {
++				case "crash":
++					features.Crash = &v1.FeatureState{
++						Enabled: &trueV,
++					}
+ 				case "vpindex":
+ 					features.VPIndex = &v1.FeatureState{
+ 						Enabled: &trueV,
+-- 
+2.27.0
+

@@ -16994,6 +16994,10 @@
     "description": "Hyperv specific features.",
     "type": "object",
     "properties": {
+     "crash": {
+      "description": "Crash enables additional crash information outputted in QEMU log. Defaults to the machine type setting.",
+      "$ref": "#/definitions/v1.FeatureState"
+     },
      "evmcs": {
       "description": "EVMCS Speeds up L2 vmexits, but disables other virtualization features. Requires vapic. Defaults to the machine type setting.",
       "$ref": "#/definitions/v1.FeatureState"

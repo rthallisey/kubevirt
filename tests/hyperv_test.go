@@ -186,6 +186,10 @@ var _ = Describe("[Serial][sig-compute] Hyper-V enlightenments", Serial, decorat
 				features := v1.FeatureHyperv{}
 				trueV := true
 				switch label {
+				case "crash":
+					features.Crash = &v1.FeatureState{
+						Enabled: &trueV,
+					}
 				case "vpindex":
 					features.VPIndex = &v1.FeatureState{
 						Enabled: &trueV,

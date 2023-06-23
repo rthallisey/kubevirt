@@ -1085,6 +1085,10 @@ type FeatureHyperv struct {
 	// Spinlocks allows to configure the spinlock retry attempts.
 	// +optional
 	Spinlocks *FeatureSpinlocks `json:"spinlocks,omitempty"`
+	// Crash enables additional crash information outputted in QEMU log.
+	// Defaults to the machine type setting.
+	// +optional
+	Crash *FeatureState `json:"crash,omitempty"`
 	// VPIndex enables the Virtual Processor Index to help windows identifying virtual processors.
 	// Defaults to the machine type setting.
 	// +optional

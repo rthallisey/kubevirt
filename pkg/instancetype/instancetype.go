@@ -1332,6 +1332,10 @@ func applyHyperVFeaturePreferences(preferenceSpec *instancetypev1beta1.VirtualMa
 		vmiSpec.Domain.Features.Hyperv.VPIndex = preferenceSpec.Features.PreferredHyperv.VPIndex.DeepCopy()
 	}
 
+	if preferenceSpec.Features.PreferredHyperv.Crash != nil && vmiSpec.Domain.Features.Hyperv.Crash == nil {
+		vmiSpec.Domain.Features.Hyperv.Crash = preferenceSpec.Features.PreferredHyperv.Crash.DeepCopy()
+	}
+
 	if preferenceSpec.Features.PreferredHyperv.VendorID != nil && vmiSpec.Domain.Features.Hyperv.VendorID == nil {
 		vmiSpec.Domain.Features.Hyperv.VendorID = preferenceSpec.Features.PreferredHyperv.VendorID.DeepCopy()
 	}
